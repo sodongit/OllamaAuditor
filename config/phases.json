@@ -1,0 +1,45 @@
+{
+  "globalSettings": {
+    "ollamaBaseUrl": "http://localhost:11434",
+    "timeoutSeconds": 300,
+    "numCtx": 8192,
+    "maxPasses": 10,
+    "convergenceThreshold": 0.95,
+    "trivialChangeLinesThreshold": 5,
+    "logRetentionDays": 30,
+    "encoding": "UTF-8"
+  },
+  "convergence": {
+    "minPassesBeforeCheck": 2,
+    "semanticScoreWeight": 0.5,
+    "lineDeltaWeight": 0.3,
+    "bugDeltaWeight": 0.2,
+    "stopOnZeroBugs": false,
+    "stopOnPlateau": true,
+    "plateauPassCount": 3
+  },
+  "phases": [
+    {
+      "id": "generate",
+      "name": "Code Generation",
+      "order": 1,
+      "model": "SimonPu/Qwen3-Coder:30B-Instruct_Q4_K_XL",
+      "systemPrompt": "You are an expert PowerShell developer. Generate clean, efficient, well-commented PowerShell code. Return ONLY the raw PowerShell script. No markdown fences. No explanation. No preamble.",
+      "userPromptTemplate": "TASK:\n{task}\n\nPREVIOUS CODE:\n{previousCode}\n\nCRITIQUE FROM LAST PASS:\n{lastCritique}\n\nGenerate an improved script addressing every critique point. Return only the script.",
+      "humanCheckpoint": true,
+      "temperature": 0.3,
+      "enabled": true
+    },
+    {
+      "id": "critique",
+      "name": "Code Critique",
+      "order": 2,
+      "model": "SimonPu/Qwen3-Coder:30B-Instruct_Q4_K_XL",
+      "systemPrompt": "You are a senior PowerShell code reviewer. Analyse the provided script for bugs, security issues, performance problems, and style violations. Return a structured critique using these headings: BUGS, SECURITY, PERFORMANCE, MAINTAINABILITY, VERDICT. Under VERDICT write PASS or FAIL and a one-line reason.",
+      "userPromptTemplate": "Review this PowerShell script:\n\n{currentCode}\n\nProvide your structured critique now.",
+      "humanCheckpoint": false,
+      "temperature": 0.2,
+      "enabled": true
+    }
+  ]
+}
